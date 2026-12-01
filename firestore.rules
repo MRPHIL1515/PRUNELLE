@@ -1,0 +1,327 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global Safety Net: Default Deny Everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidTimeStr(t) {
+      return t is string && (t == '' || (t.size() == 5 && t.matches('^[0-2][0-9]:[0-5][0-9]$')));
+    }
+
+    function parentUserExists(userId) {
+      return exists(/databases/$(database)/documents/users/$(userId));
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+          'uid', 'displayName', 'defaultCycleLength', 'defaultPeriodLength',
+          'theme', 'pregnancyMode', 'contraceptionMethod', 'pinEnabled',
+          'pinHash', 'pinSalt', 'encryptionEnabled', 'encryptionSalt',
+          'encryptionCheck', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'displayName', 'defaultCycleLength', 'defaultPeriodLength',
+          'theme', 'pregnancyMode', 'contraceptionMethod', 'pinEnabled',
+          'pinHash', 'pinSalt', 'encryptionEnabled', 'encryptionSalt',
+          'encryptionCheck', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+        && data.displayName is string && data.displayName.size() <= 100
+        && data.defaultCycleLength is number && data.defaultCycleLength >= 18 && data.defaultCycleLength <= 60
+        && data.defaultPeriodLength is number && data.defaultPeriodLength >= 1 && data.defaultPeriodLength <= 15
+        && data.theme is string && data.theme in ['light', 'dark', 'system']
+        && data.pregnancyMode is bool
+        && data.contraceptionMethod is string && data.contraceptionMethod in ['aucune', 'pilule', 'preservatif', 'implant', 'injection', 'diu', 'autre']
+        && data.pinEnabled is bool
+        && data.pinHash is string && data.pinHash.size() <= 128
+        && data.pinSalt is string && data.pinSalt.size() <= 64
+        && data.encryptionEnabled is bool
+        && data.encryptionSalt is string && data.encryptionSalt.size() <= 64
+        && data.encryptionCheck is string && data.encryptionCheck.size() <= 512
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidDailyLog(data, userId, dateId) {
+      return data.keys().hasAll([
+          'userId', 'date', 'periodStatus', 'flowIntensity', 'spotting',
+          'discharge', 'periodLate', 'symptoms', 'notes', 'isEncrypted',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'date', 'periodStatus', 'flowIntensity', 'spotting',
+          'discharge', 'periodLate', 'symptoms', 'notes', 'isEncrypted',
+          'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && isValidDateStr(data.date) && data.date == dateId
+        && data.periodStatus is string && data.periodStatus in ['none', 'start', 'ongoing', 'end']
+        && data.flowIntensity is string && data.flowIntensity in ['none', 'legere', 'moyenne', 'abondante']
+        && data.spotting is bool
+        && data.discharge is string && data.discharge in ['aucune', 'seche', 'cremeuse', 'aqueuse', 'blanc_oeuf', 'inhabituelle']
+        && data.periodLate is bool
+        && data.symptoms is list && data.symptoms.size() <= 15
+        && (data.symptoms.size() == 0 || (data.symptoms[0] is string && data.symptoms[0].size() <= 64))
+        && data.notes is string && data.notes.size() <= 4000
+        && data.isEncrypted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidIntimacyLog(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'date', 'time', 'protected', 'condomUsed',
+          'condomCorrectlyUsed', 'ejaculation', 'contraceptionUsed',
+          'emergencyContraception', 'emergencyDateTime', 'notes',
+          'isEncrypted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'date', 'time', 'protected', 'condomUsed',
+          'condomCorrectlyUsed', 'ejaculation', 'contraceptionUsed',
+          'emergencyContraception', 'emergencyDateTime', 'notes',
+          'isEncrypted', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && isValidDateStr(data.date)
+        && isValidTimeStr(data.time)
+        && data.protected is bool
+        && data.condomUsed is bool
+        && data.condomCorrectlyUsed is bool
+        && data.ejaculation is string && data.ejaculation in ['interne', 'externe', 'aucune', 'inconnue']
+        && data.contraceptionUsed is string && data.contraceptionUsed.size() <= 100
+        && data.emergencyContraception is bool
+        && data.emergencyDateTime is string && data.emergencyDateTime.size() <= 32
+        && data.notes is string && data.notes.size() <= 4000
+        && data.isEncrypted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidContraceptionLog(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'method', 'eventType', 'date', 'time', 'notes',
+          'isEncrypted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'method', 'eventType', 'date', 'time', 'notes',
+          'isEncrypted', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && data.method is string && data.method in ['pilule', 'preservatif', 'implant', 'injection', 'diu', 'urgence']
+        && data.eventType is string && data.eventType in ['prise', 'oubli', 'pose_changement', 'urgence']
+        && isValidDateStr(data.date)
+        && isValidTimeStr(data.time)
+        && data.notes is string && data.notes.size() <= 2000
+        && data.isEncrypted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPregnancyTest(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'date', 'result', 'notes', 'isEncrypted', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'date', 'result', 'notes', 'isEncrypted', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && isValidDateStr(data.date)
+        && data.result is string && data.result in ['positif', 'negatif', 'invalide']
+        && data.notes is string && data.notes.size() <= 2000
+        && data.isEncrypted is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidReminder(data, userId) {
+      return data.keys().hasAll([
+          'userId', 'type', 'title', 'time', 'daysBefore', 'targetDate',
+          'frequency', 'enabled', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'userId', 'type', 'title', 'time', 'daysBefore', 'targetDate',
+          'frequency', 'enabled', 'notes', 'createdAt', 'updatedAt'
+        ])
+        && data.userId is string && data.userId == userId && data.userId == request.auth.uid
+        && data.type is string && data.type in ['regles', 'contraception', 'test_grossesse', 'saisie_quotidienne', 'personnalise']
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && isValidTimeStr(data.time)
+        && data.daysBefore is number && data.daysBefore >= 0 && data.daysBefore <= 30
+        && (data.targetDate == '' || isValidDateStr(data.targetDate))
+        && data.frequency is string && data.frequency in ['quotidien', 'cycle', 'ponctuel']
+        && data.enabled is bool
+        && data.notes is string && data.notes.size() <= 500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'displayName', 'defaultCycleLength', 'defaultPeriodLength',
+            'theme', 'pregnancyMode', 'contraceptionMethod', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'pinEnabled', 'pinHash', 'pinSalt', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'encryptionEnabled', 'encryptionSalt', 'encryptionCheck', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(userId) && isOwner(userId);
+
+      match /dailyLogs/{dateId} {
+        allow get: if isValidId(userId) && isValidId(dateId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(dateId)
+          && isOwner(userId)
+          && isValidDailyLog(incoming(), userId, dateId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(dateId)
+          && isOwner(userId)
+          && isValidDailyLog(incoming(), userId, dateId)
+          && incoming().userId == existing().userId
+          && incoming().date == existing().date
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'periodStatus', 'flowIntensity', 'spotting', 'discharge',
+            'periodLate', 'symptoms', 'notes', 'isEncrypted', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(dateId) && isOwner(userId);
+      }
+
+      match /intimacyLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && isValidIntimacyLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && isValidIntimacyLog(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'time', 'protected', 'condomUsed', 'condomCorrectlyUsed',
+            'ejaculation', 'contraceptionUsed', 'emergencyContraception',
+            'emergencyDateTime', 'notes', 'isEncrypted', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+      }
+
+      match /contraceptionLogs/{logId} {
+        allow get: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && isValidContraceptionLog(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(logId)
+          && isOwner(userId)
+          && isValidContraceptionLog(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'method', 'eventType', 'date', 'time', 'notes', 'isEncrypted', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(logId) && isOwner(userId);
+      }
+
+      match /pregnancyTests/{testId} {
+        allow get: if isValidId(userId) && isValidId(testId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(testId)
+          && isOwner(userId)
+          && isValidPregnancyTest(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(testId)
+          && isOwner(userId)
+          && isValidPregnancyTest(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'result', 'notes', 'isEncrypted', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(testId) && isOwner(userId);
+      }
+
+      match /reminders/{reminderId} {
+        allow get: if isValidId(userId) && isValidId(reminderId) && isOwner(userId);
+        allow list: if isOwner(userId) && existing().userId == request.auth.uid;
+        allow create: if isValidId(userId) && isValidId(reminderId)
+          && isOwner(userId)
+          && isValidReminder(incoming(), userId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && parentUserExists(userId);
+        allow update: if isValidId(userId) && isValidId(reminderId)
+          && isOwner(userId)
+          && isValidReminder(incoming(), userId)
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'type', 'title', 'time', 'daysBefore', 'targetDate',
+            'frequency', 'enabled', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(reminderId) && isOwner(userId);
+      }
+    }
+  }
+}

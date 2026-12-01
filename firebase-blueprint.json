@@ -1,0 +1,438 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile, cycle defaults, contraception preference, theme, PIN lock hash, and client-side encryption metadata for a Cycle Care user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "defaultCycleLength": {
+          "type": "number"
+        },
+        "defaultPeriodLength": {
+          "type": "number"
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark", "system"],
+          "maxLength": 16
+        },
+        "pregnancyMode": {
+          "type": "boolean"
+        },
+        "contraceptionMethod": {
+          "type": "string",
+          "enum": ["aucune", "pilule", "preservatif", "implant", "injection", "diu", "autre"],
+          "maxLength": 32
+        },
+        "pinEnabled": {
+          "type": "boolean"
+        },
+        "pinHash": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "pinSalt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "encryptionEnabled": {
+          "type": "boolean"
+        },
+        "encryptionSalt": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "encryptionCheck": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "defaultCycleLength",
+        "defaultPeriodLength",
+        "theme",
+        "pregnancyMode",
+        "contraceptionMethod",
+        "pinEnabled",
+        "pinHash",
+        "pinSalt",
+        "encryptionEnabled",
+        "encryptionSalt",
+        "encryptionCheck",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "DailyLog": {
+      "title": "DailyLog",
+      "description": "Daily menstrual flow, spotting, vaginal discharge, cycle delay marker, multi-symptom list with intensity, and optional encrypted personal notes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "periodStatus": {
+          "type": "string",
+          "enum": ["none", "start", "ongoing", "end"],
+          "maxLength": 16
+        },
+        "flowIntensity": {
+          "type": "string",
+          "enum": ["none", "legere", "moyenne", "abondante"],
+          "maxLength": 16
+        },
+        "spotting": {
+          "type": "boolean"
+        },
+        "discharge": {
+          "type": "string",
+          "enum": ["aucune", "seche", "cremeuse", "aqueuse", "blanc_oeuf", "inhabituelle"],
+          "maxLength": 24
+        },
+        "periodLate": {
+          "type": "boolean"
+        },
+        "symptoms": {
+          "type": "array"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "isEncrypted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "date",
+        "periodStatus",
+        "flowIntensity",
+        "spotting",
+        "discharge",
+        "periodLate",
+        "symptoms",
+        "notes",
+        "isEncrypted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "IntimacyLog": {
+      "title": "IntimacyLog",
+      "description": "Confidential sexual intercourse record allowing multiple entries per day, protection details, emergency contraception, and optional encrypted notes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 5
+        },
+        "protected": {
+          "type": "boolean"
+        },
+        "condomUsed": {
+          "type": "boolean"
+        },
+        "condomCorrectlyUsed": {
+          "type": "boolean"
+        },
+        "ejaculation": {
+          "type": "string",
+          "enum": ["interne", "externe", "aucune", "inconnue"],
+          "maxLength": 16
+        },
+        "contraceptionUsed": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "emergencyContraception": {
+          "type": "boolean"
+        },
+        "emergencyDateTime": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "isEncrypted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "date",
+        "time",
+        "protected",
+        "condomUsed",
+        "condomCorrectlyUsed",
+        "ejaculation",
+        "contraceptionUsed",
+        "emergencyContraception",
+        "emergencyDateTime",
+        "notes",
+        "isEncrypted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ContraceptionLog": {
+      "title": "ContraceptionLog",
+      "description": "Contraception intake, missed pill alerts, device placement/replacement, and emergency contraception events.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["pilule", "preservatif", "implant", "injection", "diu", "urgence"],
+          "maxLength": 24
+        },
+        "eventType": {
+          "type": "string",
+          "enum": ["prise", "oubli", "pose_changement", "urgence"],
+          "maxLength": 24
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 5
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "isEncrypted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "method",
+        "eventType",
+        "date",
+        "time",
+        "notes",
+        "isEncrypted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PregnancyTest": {
+      "title": "PregnancyTest",
+      "description": "Pregnancy test record with date, result, and optional encrypted personal notes.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+        },
+        "result": {
+          "type": "string",
+          "enum": ["positif", "negatif", "invalide"],
+          "maxLength": 16
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "isEncrypted": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "date",
+        "result",
+        "notes",
+        "isEncrypted",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Reminder": {
+      "title": "Reminder",
+      "description": "Configurable personal reminders for upcoming periods, contraception intake, pregnancy tests, daily logging, or custom events.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["regles", "contraception", "test_grossesse", "saisie_quotidienne", "personnalise"],
+          "maxLength": 32
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 5
+        },
+        "daysBefore": {
+          "type": "number"
+        },
+        "targetDate": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["quotidien", "cycle", "ponctuel"],
+          "maxLength": 16
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "userId",
+        "type",
+        "title",
+        "time",
+        "daysBefore",
+        "targetDate",
+        "frequency",
+        "enabled",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and security/cycle preferences strictly owned by userId."
+    },
+    "/users/{userId}/dailyLogs/{dateId}": {
+      "schema": { "$ref": "#/entities/DailyLog" },
+      "description": "Daily menstrual cycle, symptom, discharge, and note records."
+    },
+    "/users/{userId}/intimacyLogs/{logId}": {
+      "schema": { "$ref": "#/entities/IntimacyLog" },
+      "description": "Private sexual activity and emergency contraception logs."
+    },
+    "/users/{userId}/contraceptionLogs/{logId}": {
+      "schema": { "$ref": "#/entities/ContraceptionLog" },
+      "description": "Contraception doses, missed pills, and method changes."
+    },
+    "/users/{userId}/pregnancyTests/{testId}": {
+      "schema": { "$ref": "#/entities/PregnancyTest" },
+      "description": "Pregnancy test results and personal notes."
+    },
+    "/users/{userId}/reminders/{reminderId}": {
+      "schema": { "$ref": "#/entities/Reminder" },
+      "description": "User-configured cycle, pill, pregnancy test, and custom reminders."
+    }
+  }
+}

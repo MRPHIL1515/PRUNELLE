@@ -1,0 +1,6 @@
+{
+  "name": "CYCLE CARE",
+  "description": "Application confidentielle de suivi menstruel, fertilité, rapports sexuels, contraception, symptômes et santé intime.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
