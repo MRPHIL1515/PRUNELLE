@@ -51,29 +51,29 @@ export function LandingHero({ onStart }: LandingHeroProps) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.985, y: -12 }}
       transition={{ duration: 0.45, ease: EASE_OUT_EXPO }}
-      className="min-h-screen flex flex-col bg-[var(--cc-bg)] text-[var(--cc-text)] overflow-hidden relative"
+      className="min-h-screen flex flex-col bg-transparent text-[var(--cc-text)] overflow-hidden relative"
     >
       {/* Flowing ambient silk ribbons & soft aura */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
         <motion.div
           animate={{
             scale: [1, 1.12, 0.98, 1],
-            opacity: [0.5, 0.72, 0.48, 0.5],
+            opacity: [0.32, 0.48, 0.3, 0.32],
             x: [0, 28, -10, 0],
             y: [0, -18, 12, 0],
           }}
           transition={{ duration: 13, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute -top-40 -right-28 h-[480px] w-[480px] rounded-full bg-[#F5D6E3]/80 dark:bg-[#4B2748]/50 blur-3xl"
+          className="absolute -top-40 -right-28 h-[480px] w-[480px] rounded-full bg-[#F5D6E3]/70 dark:bg-[#4B2748]/45 blur-3xl"
         />
         <motion.div
           animate={{
             scale: [1, 1.14, 1.02, 1],
-            opacity: [0.42, 0.62, 0.38, 0.42],
+            opacity: [0.28, 0.44, 0.26, 0.28],
             x: [0, -24, 14, 0],
             y: [0, 20, -14, 0],
           }}
           transition={{ duration: 15, repeat: Infinity, ease: 'easeInOut', delay: 1.2 }}
-          className="absolute -bottom-44 -left-28 h-[440px] w-[440px] rounded-full bg-[#E8D7F4]/80 dark:bg-[#352049]/50 blur-3xl"
+          className="absolute -bottom-44 -left-28 h-[440px] w-[440px] rounded-full bg-[#E8D7F4]/70 dark:bg-[#352049]/45 blur-3xl"
         />
 
         {/* Animated silk wave ribbons */}

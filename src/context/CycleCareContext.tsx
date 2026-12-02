@@ -530,13 +530,26 @@ export function CycleCareProvider({ children }: { children: React.ReactNode }) {
 
   // Optional Cloud Auth
   const signInWithGoogle = useCallback(async () => {
-    await signInWithPopup(auth, googleProvider);
-    showToast('Sauvegarde cloud activée.');
+    try {
+      await signInWithPopup(auth, googleProvider);
+      showToast('Sauvegarde cloud activée.');
+    } catch (err) {
+      const code = typeof err === 'object' && err && 'code' in err ? String((err as { code: string }).code) : '';
+      if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
+        showToast('Connexion annulée.');
+        return;
+      }
+      showToast('Impossible d’ouvrir la fenêtre Google pour le moment. Vos données restent enregistrées sur cet appareil.');
+    }
   }, [showToast]);
 
   const signOutUser = useCallback(async () => {
-    await signOut(auth);
-    showToast('Synchronisation cloud déconnectée.');
+    try {
+      await signOut(auth);
+      showToast('Synchronisation cloud déconnectée.');
+    } catch {
+      showToast('Erreur lors de la déconnexion.');
+    }
   }, [showToast]);
 
   const updateGeneralProfile = useCallback(

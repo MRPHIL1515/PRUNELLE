@@ -30,6 +30,7 @@ import { RemindersPrivacyView } from './components/RemindersPrivacyView';
 import { DayEditorSheet } from './components/DayEditorSheet';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { EASE_OUT_EXPO, SPRING_SNAPPY, SPRING_SOFT } from './components/MotionPrimitives';
+import { SiteBackground } from './components/SiteBackground';
 
 type NavTab =
   | 'accueil'
@@ -83,20 +84,23 @@ function PrunelleCareShell() {
   };
 
   return (
-    <AnimatePresence mode="wait">
-      {showLanding ? (
-        <LandingHero key="landing" onStart={() => setShowLanding(false)} />
-      ) : (
-        <motion.div
-          key="workspace"
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-          className="min-h-screen flex bg-[var(--cc-bg)] text-[var(--cc-text)]"
-        >
-          {/* Desktop Sidebar */}
-          <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-[var(--cc-border)] bg-[var(--cc-surface)] px-4 py-6 justify-between">
+    <div className="relative min-h-screen">
+      <SiteBackground />
+      <div className="relative z-10 min-h-screen">
+        <AnimatePresence mode="wait">
+          {showLanding ? (
+            <LandingHero key="landing" onStart={() => setShowLanding(false)} />
+          ) : (
+            <motion.div
+              key="workspace"
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="min-h-screen flex bg-transparent text-[var(--cc-text)]"
+            >
+              {/* Desktop Sidebar */}
+              <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-[var(--cc-border)] bg-[var(--cc-surface)] backdrop-blur-md px-4 py-6 justify-between">
             <div className="space-y-6">
               <div className="px-2">
                 <button
@@ -416,8 +420,10 @@ function PrunelleCareShell() {
           </AnimatePresence>
         </motion.div>
       )}
+        </AnimatePresence>
+      </div>
       <OfflineIndicator />
-    </AnimatePresence>
+    </div>
   );
 }
 

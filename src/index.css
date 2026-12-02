@@ -8,8 +8,8 @@
     --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
     --cc-bg: #FFFDFD;
-    --cc-surface: #FDF5F8;
-    --cc-surface-alt: #F8ECF2;
+    --cc-surface: rgba(253, 245, 248, 0.84);
+    --cc-surface-alt: rgba(248, 236, 242, 0.90);
     --cc-border: #EDD8E2;
     --cc-text: #241621;
     --cc-text-muted: #6E5869;
@@ -21,8 +21,8 @@
 
   .dark {
     --cc-bg: #140F15;
-    --cc-surface: #1F1722;
-    --cc-surface-alt: #2A1F2E;
+    --cc-surface: rgba(31, 23, 34, 0.84);
+    --cc-surface-alt: rgba(42, 31, 46, 0.90);
     --cc-border: #3B2C40;
     --cc-text: #F7EFF4;
     --cc-text-muted: #B6A1B2;
