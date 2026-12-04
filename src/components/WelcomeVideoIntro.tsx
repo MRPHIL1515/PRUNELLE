@@ -13,17 +13,6 @@ const SIDE_PHOTO_MIRROR =
   '/assets/aistudio/WhatsApp_Image_2026-12-04_at_12.56.11__1__ae86766e.jpeg';
 const SIDE_PHOTO_DATE =
   '/assets/aistudio/WhatsApp_Image_2026-12-04_at_12.56.11_a475e894.jpeg';
-const SIDE_PHOTO_CLASSIC =
-  '/assets/aistudio/WhatsApp_Image_2026-12-02_at_09.57.12_85b6968d.jpeg';
-
-const BOKEH_ORBS = [
-  { id: 'b1', pos: 'left-[6%] top-[16%] h-28 w-28 bg-[#E8A5C0]/25', dx: 24, dy: -22, duration: 7.5 },
-  { id: 'b2', pos: 'right-[8%] top-[18%] h-32 w-32 bg-[#C9A0DC]/25', dx: -26, dy: 18, duration: 8.4 },
-  { id: 'b3', pos: 'left-[14%] bottom-[12%] h-36 w-36 bg-[#7C4D8B]/30', dx: 20, dy: 24, duration: 9.2 },
-  { id: 'b4', pos: 'right-[12%] bottom-[14%] h-28 w-28 bg-[#93C5FD]/25', dx: -22, dy: -20, duration: 7.8 },
-  { id: 'b5', pos: 'left-[28%] top-[52%] h-24 w-24 bg-[#FDE68A]/20', dx: 18, dy: -26, duration: 6.9 },
-  { id: 'b6', pos: 'right-[28%] top-[46%] h-24 w-24 bg-[#F5C6D8]/22', dx: -18, dy: 24, duration: 7.2 },
-];
 
 const CLIP_START = 20;
 const CLIP_END = 30;
@@ -250,20 +239,19 @@ export function WelcomeVideoIntro({ onComplete }: WelcomeVideoIntroProps) {
       transition={{ duration: 0.7, ease: EASE_OUT_EXPO }}
       className="fixed inset-0 z-50 h-dvh w-screen overflow-hidden bg-[#0E0713] text-white select-none"
     >
-      {/* LAYER 0: Full-Screen Edge-to-Edge Animated Ambient Mosaic (Mobile 2x3 with ALL photos & videos) */}
-      <div className="absolute inset-0 grid grid-cols-2 grid-rows-3 gap-1.5 sm:gap-2 p-1.5 sm:p-2 md:hidden">
-        {/* Mobile Row 1 Left: Braids Video (muted) */}
+      {/* LAYER 0: Full-Screen Edge-to-Edge Animated Ambient Mosaic (Mobile + Desktop base) */}
+      <div className="absolute inset-0 grid grid-cols-2 grid-rows-2 gap-1.5 sm:gap-2 p-1.5 sm:p-2 md:hidden">
+        {/* Mobile Top-Left: Braids Video */}
         <motion.div
-          initial={{ opacity: 0, scale: 1.24, x: -30, y: -20, rotate: -4 }}
-          animate={{ opacity: 0.94, scale: [1.04, 1.14, 1.04], x: 0, y: 0, rotate: [-0.8, 0.8, -0.8] }}
+          initial={{ opacity: 0, scale: 1.18, x: -24, y: -16 }}
+          animate={{ opacity: 0.9, scale: [1.04, 1.12, 1.04], x: 0, y: 0 }}
           transition={{
-            opacity: { duration: 0.85, ease: EASE_OUT_EXPO },
-            x: { duration: 0.95, ease: EASE_OUT_EXPO },
-            y: { duration: 0.95, ease: EASE_OUT_EXPO },
-            scale: { duration: 8.5, repeat: Infinity, ease: 'easeInOut' },
-            rotate: { duration: 7, repeat: Infinity, ease: 'easeInOut' },
+            opacity: { duration: 0.9, ease: EASE_OUT_EXPO },
+            x: { duration: 1, ease: EASE_OUT_EXPO },
+            y: { duration: 1, ease: EASE_OUT_EXPO },
+            scale: { duration: 10, repeat: Infinity, ease: 'easeInOut' },
           }}
-          className="relative overflow-hidden rounded-2xl ring-1 ring-white/25 shadow-lg"
+          className="relative overflow-hidden rounded-2xl"
         >
           <video
             src={SIDE_VIDEO_BRAIDS}
@@ -274,133 +262,68 @@ export function WelcomeVideoIntro({ onComplete }: WelcomeVideoIntroProps) {
             preload="auto"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#2B1238]/30 via-transparent to-[#0E0713]/50" />
-          <motion.div
-            aria-hidden="true"
-            animate={{ x: ['-150%', '240%'] }}
-            transition={{ duration: 3.4, repeat: Infinity, repeatDelay: 2.2, ease: 'easeInOut' }}
-            className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-          />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#2B1238]/35 via-transparent to-[#0E0713]/55" />
         </motion.div>
 
-        {/* Mobile Row 1 Right: Classic Uploaded Photo */}
+        {/* Mobile Top-Right: Restaurant Date Photo */}
         <motion.div
-          initial={{ opacity: 0, scale: 1.26, x: 30, y: -20, rotate: 4 }}
+          initial={{ opacity: 0, scale: 1.2, x: 24, y: -16 }}
           animate={{
-            opacity: 0.94,
-            scale: [1.06, 1.2, 1.06],
-            x: [0, -7, 0],
-            y: [0, 6, 0],
-            rotate: [0.8, -0.8, 0.8],
+            opacity: 0.88,
+            scale: [1.06, 1.18, 1.06],
+            x: [0, -6, 0],
+            y: [0, 5, 0],
           }}
           transition={{
-            opacity: { duration: 0.9, delay: 0.08, ease: EASE_OUT_EXPO },
-            scale: { duration: 8, repeat: Infinity, ease: 'easeInOut' },
-            x: { duration: 8, repeat: Infinity, ease: 'easeInOut' },
-            y: { duration: 8, repeat: Infinity, ease: 'easeInOut' },
-            rotate: { duration: 7.5, repeat: Infinity, ease: 'easeInOut' },
+            opacity: { duration: 1, delay: 0.1, ease: EASE_OUT_EXPO },
+            scale: { duration: 9, repeat: Infinity, ease: 'easeInOut' },
+            x: { duration: 9, repeat: Infinity, ease: 'easeInOut' },
+            y: { duration: 9, repeat: Infinity, ease: 'easeInOut' },
           }}
-          className="relative overflow-hidden rounded-2xl ring-1 ring-white/25 shadow-lg"
-        >
-          <img
-            src={SIDE_PHOTO_CLASSIC}
-            alt="Photo Prunelle Care"
-            className="h-full w-full object-cover"
-          />
-          <div className="absolute inset-0 bg-gradient-to-bl from-[#E8A5C0]/20 via-transparent to-[#0E0713]/50" />
-          <motion.div
-            aria-hidden="true"
-            animate={{ x: ['-150%', '240%'] }}
-            transition={{ duration: 3.8, repeat: Infinity, repeatDelay: 2.5, delay: 0.8, ease: 'easeInOut' }}
-            className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-          />
-        </motion.div>
-
-        {/* Mobile Row 2 Left: Restaurant Date Photo */}
-        <motion.div
-          initial={{ opacity: 0, scale: 1.24, x: -32 }}
-          animate={{
-            opacity: 0.92,
-            scale: [1.14, 1.03, 1.14],
-            x: [0, 7, 0],
-            y: [0, -5, 0],
-          }}
-          transition={{
-            opacity: { duration: 0.95, delay: 0.14, ease: EASE_OUT_EXPO },
-            scale: { duration: 8.8, repeat: Infinity, ease: 'easeInOut' },
-            x: { duration: 8.8, repeat: Infinity, ease: 'easeInOut' },
-            y: { duration: 8.8, repeat: Infinity, ease: 'easeInOut' },
-          }}
-          className="relative overflow-hidden rounded-2xl ring-1 ring-white/20 shadow-lg"
+          className="relative overflow-hidden rounded-2xl"
         >
           <img
             src={SIDE_PHOTO_DATE}
-            alt="Souvenir au restaurant"
+            alt="Souvenir Prunelle Care"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-r from-[#C83E59]/25 via-transparent to-[#0E0713]/55" />
+          <div className="absolute inset-0 bg-gradient-to-bl from-[#C83E59]/25 via-transparent to-[#0E0713]/55" />
         </motion.div>
 
-        {/* Mobile Row 2 Right: Mirror Portrait Photo */}
+        {/* Mobile Bottom-Left: Mirror Portrait Photo */}
         <motion.div
-          initial={{ opacity: 0, scale: 1.24, x: 32 }}
+          initial={{ opacity: 0, scale: 1.2, x: -24, y: 16 }}
           animate={{
-            opacity: 0.92,
-            scale: [1.04, 1.18, 1.04],
-            x: [0, -6, 0],
-            y: [0, 6, 0],
+            opacity: 0.88,
+            scale: [1.14, 1.04, 1.14],
+            x: [0, 6, 0],
+            y: [0, -5, 0],
           }}
           transition={{
-            opacity: { duration: 0.95, delay: 0.2, ease: EASE_OUT_EXPO },
-            scale: { duration: 9.2, repeat: Infinity, ease: 'easeInOut' },
-            x: { duration: 9.2, repeat: Infinity, ease: 'easeInOut' },
-            y: { duration: 9.2, repeat: Infinity, ease: 'easeInOut' },
+            opacity: { duration: 1, delay: 0.18, ease: EASE_OUT_EXPO },
+            scale: { duration: 10, repeat: Infinity, ease: 'easeInOut' },
+            x: { duration: 10, repeat: Infinity, ease: 'easeInOut' },
+            y: { duration: 10, repeat: Infinity, ease: 'easeInOut' },
           }}
-          className="relative overflow-hidden rounded-2xl ring-1 ring-white/20 shadow-lg"
+          className="relative overflow-hidden rounded-2xl"
         >
           <img
             src={SIDE_PHOTO_MIRROR}
-            alt="Portrait dans le miroir"
+            alt="Portrait souvenir"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-l from-[#7C4D8B]/28 via-transparent to-[#0E0713]/55" />
+          <div className="absolute inset-0 bg-gradient-to-tr from-[#0E0713]/65 via-transparent to-[#7C4D8B]/30" />
         </motion.div>
 
-        {/* Mobile Row 3 Left: Classic Photo Echo (close zoom) */}
+        {/* Mobile Bottom-Right: Neon Couple Video */}
         <motion.div
-          initial={{ opacity: 0, scale: 1.22, x: -24, y: 24 }}
-          animate={{
-            opacity: 0.92,
-            scale: [1.18, 1.05, 1.18],
-            y: [0, -6, 0],
-            rotate: [-0.7, 0.7, -0.7],
-          }}
+          initial={{ opacity: 0, scale: 1.18, x: 24, y: 16 }}
+          animate={{ opacity: 0.92, scale: [1.05, 1.13, 1.05], x: 0, y: 0 }}
           transition={{
-            opacity: { duration: 1, delay: 0.24, ease: EASE_OUT_EXPO },
-            scale: { duration: 9.6, repeat: Infinity, ease: 'easeInOut' },
-            y: { duration: 9.6, repeat: Infinity, ease: 'easeInOut' },
-            rotate: { duration: 8, repeat: Infinity, ease: 'easeInOut' },
+            opacity: { duration: 0.95, delay: 0.24, ease: EASE_OUT_EXPO },
+            scale: { duration: 8.5, repeat: Infinity, ease: 'easeInOut' },
           }}
-          className="relative overflow-hidden rounded-2xl ring-1 ring-white/25 shadow-lg"
-        >
-          <img
-            src={SIDE_PHOTO_CLASSIC}
-            alt="Souvenir Prunelle Care"
-            className="h-full w-full object-cover object-top"
-          />
-          <div className="absolute inset-0 bg-gradient-to-tr from-[#0E0713]/60 via-transparent to-[#E8A5C0]/25" />
-        </motion.div>
-
-        {/* Mobile Row 3 Right: Neon Couple Video (muted) */}
-        <motion.div
-          initial={{ opacity: 0, scale: 1.22, x: 24, y: 24 }}
-          animate={{ opacity: 0.95, scale: [1.05, 1.15, 1.05], x: 0, y: 0, rotate: [0.7, -0.7, 0.7] }}
-          transition={{
-            opacity: { duration: 1, delay: 0.28, ease: EASE_OUT_EXPO },
-            scale: { duration: 8, repeat: Infinity, ease: 'easeInOut' },
-            rotate: { duration: 7.4, repeat: Infinity, ease: 'easeInOut' },
-          }}
-          className="relative overflow-hidden rounded-2xl ring-1 ring-white/25 shadow-lg"
+          className="relative overflow-hidden rounded-2xl"
         >
           <video
             src={SIDE_VIDEO_NEON}
@@ -411,50 +334,26 @@ export function WelcomeVideoIntro({ onComplete }: WelcomeVideoIntroProps) {
             preload="auto"
             className="h-full w-full object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-tl from-[#1B1040]/40 via-transparent to-[#0E0713]/50" />
-          <motion.div
-            aria-hidden="true"
-            animate={{ x: ['-150%', '240%'] }}
-            transition={{ duration: 3.6, repeat: Infinity, repeatDelay: 2.6, delay: 1.4, ease: 'easeInOut' }}
-            className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-          />
+          <div className="absolute inset-0 bg-gradient-to-tl from-[#1B1040]/45 via-transparent to-[#0E0713]/50" />
         </motion.div>
 
         {/* Mobile soft center focus vignette */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(14,7,19,0.18)_0%,rgba(14,7,19,0.52)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(14,7,19,0.22)_0%,rgba(14,7,19,0.58)_100%)]"
         />
       </div>
 
-      {/* DESKTOP / TABLET FULL-SCREEN KINETIC MOTION-DESIGN WALL (ALL 3 PHOTOS + 2 MUTED VIDEOS) */}
-      <div className="hidden md:block absolute inset-0 overflow-hidden [perspective:1400px]">
-        {/* Atmospheric full-bleed drifting backdrop built from the classic photo */}
-        <motion.img
-          src={SIDE_PHOTO_CLASSIC}
-          alt=""
-          aria-hidden="true"
-          animate={{ scale: [1.14, 1.24, 1.14], x: [-18, 18, -18], y: [-12, 12, -12] }}
-          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-25 blur-2xl"
-        />
-
+      {/* DESKTOP / TABLET FULL-SCREEN 5-PANEL ANIMATED CINEMATIC WALL */}
+      <div className="hidden md:block absolute inset-0 overflow-hidden">
         {/* Soft blurred ambient color base filling 100% of ultra-wide edges */}
         <motion.div
           animate={{
-            scale: [1, 1.16, 1.05, 1],
-            rotate: [0, 3, -3, 0],
+            scale: [1, 1.12, 1.04, 1],
+            rotate: [0, 2, -2, 0],
           }}
-          transition={{ duration: 12, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute -inset-24 bg-[radial-gradient(circle_at_15%_22%,rgba(192,108,204,0.48),transparent_46%),radial-gradient(circle_at_85%_20%,rgba(235,122,152,0.42),transparent_46%),radial-gradient(circle_at_20%_82%,rgba(124,77,139,0.46),transparent_46%),radial-gradient(circle_at_82%_82%,rgba(79,118,242,0.4),transparent_46%)] blur-3xl"
-        />
-
-        {/* Rotating cinematic aurora light beams */}
-        <motion.div
-          aria-hidden="true"
-          animate={{ rotate: [0, 360] }}
-          transition={{ duration: 28, repeat: Infinity, ease: 'linear' }}
-          className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 h-[140vmax] w-[140vmax] bg-[conic-gradient(from_0deg,transparent_0deg,rgba(245,198,216,0.12)_28deg,transparent_64deg,transparent_170deg,rgba(201,160,220,0.12)_205deg,transparent_245deg,transparent_360deg)]"
+          transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+          className="pointer-events-none absolute -inset-24 bg-[radial-gradient(circle_at_18%_25%,rgba(168,85,180,0.45),transparent_48%),radial-gradient(circle_at_82%_22%,rgba(225,112,138,0.38),transparent_48%),radial-gradient(circle_at_22%_82%,rgba(110,72,150,0.42),transparent_48%),radial-gradient(circle_at_80%_80%,rgba(66,105,225,0.38),transparent_48%)] blur-3xl"
         />
 
         {/* Full-screen edge-to-edge 3-column layout: Left animated wing | Center Hero space | Right animated wing */}
@@ -464,26 +363,24 @@ export function WelcomeVideoIntro({ onComplete }: WelcomeVideoIntroProps) {
             style={{ x: leftWingX, y: leftWingY }}
             className="col-span-4 h-full grid grid-cols-2 grid-rows-12 gap-3 lg:gap-4"
           >
-            {/* Tall Outer Left Video Card: Burgundy Twists (muted) */}
+            {/* Tall Animated Video Card: Burgundy Twists */}
             <motion.div
-              initial={{ opacity: 0, x: -90, rotate: -8, rotateY: 16, scale: 0.85 }}
+              initial={{ opacity: 0, x: -70, rotate: -6, scale: 0.9 }}
               animate={{
                 opacity: 1,
                 x: 0,
-                rotate: [-1.8, 1.4, -1.8],
-                rotateY: [4, -4, 4],
-                y: [0, -14, 0],
-                scale: [1, 1.025, 1],
+                rotate: [-1.4, 1.1, -1.4],
+                y: [0, -10, 0],
+                scale: 1,
               }}
               transition={{
-                opacity: { duration: 0.9, ease: EASE_OUT_EXPO },
-                x: { duration: 1.0, ease: EASE_OUT_EXPO },
-                scale: { duration: 6.5, repeat: Infinity, ease: 'easeInOut' },
-                rotate: { duration: 7.2, repeat: Infinity, ease: 'easeInOut' },
-                rotateY: { duration: 8.5, repeat: Infinity, ease: 'easeInOut' },
-                y: { duration: 5.8, repeat: Infinity, ease: 'easeInOut' },
+                opacity: { duration: 0.95, ease: EASE_OUT_EXPO },
+                x: { duration: 1.05, ease: EASE_OUT_EXPO },
+                scale: { duration: 1.05, ease: EASE_OUT_EXPO },
+                rotate: { duration: 8, repeat: Infinity, ease: 'easeInOut' },
+                y: { duration: 6.5, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className="col-span-1 row-span-7 relative overflow-hidden rounded-3xl ring-1 ring-white/30 shadow-2xl shadow-purple-950/65"
+              className="col-span-1 row-span-8 relative overflow-hidden rounded-3xl ring-1 ring-white/25 shadow-2xl shadow-purple-950/60"
             >
               <video
                 src={SIDE_VIDEO_BRAIDS}
@@ -492,146 +389,103 @@ export function WelcomeVideoIntro({ onComplete }: WelcomeVideoIntroProps) {
                 loop
                 playsInline
                 preload="auto"
-                className="h-full w-full object-cover scale-[1.05]"
+                className="h-full w-full object-cover scale-[1.04]"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14081B]/55 via-transparent to-white/15" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#14081B]/60 via-transparent to-white/10" />
+              {/* Diagonal luminous sheen sweep */}
               <motion.div
                 aria-hidden="true"
-                animate={{ x: ['-140%', '230%'] }}
-                transition={{ duration: 3.4, repeat: Infinity, repeatDelay: 2.0, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-              />
-            </motion.div>
-
-            {/* Top-Inner Left Featured Photo Card: Classic Uploaded Photo */}
-            <motion.div
-              initial={{ opacity: 0, y: -80, rotate: 7, rotateY: -14, scale: 0.84 }}
-              animate={{
-                opacity: 1,
-                y: [16, -12, 16],
-                rotate: [2.2, -1.6, 2.2],
-                rotateY: [-5, 5, -5],
-                scale: [1, 1.03, 1],
-              }}
-              transition={{
-                opacity: { duration: 0.95, delay: 0.1, ease: EASE_OUT_EXPO },
-                scale: { duration: 7.2, repeat: Infinity, ease: 'easeInOut' },
-                y: { duration: 6.4, repeat: Infinity, ease: 'easeInOut' },
-                rotate: { duration: 7.8, repeat: Infinity, ease: 'easeInOut' },
-                rotateY: { duration: 9, repeat: Infinity, ease: 'easeInOut' },
-              }}
-              className="col-span-1 row-span-6 relative overflow-hidden rounded-3xl ring-2 ring-[#F5C6D8]/45 shadow-2xl shadow-rose-950/55"
-            >
-              <motion.img
-                src={SIDE_PHOTO_CLASSIC}
-                alt="Portrait souvenir Prunelle Care"
-                animate={{ scale: [1.03, 1.18, 1.03], x: [0, -10, 0], y: [0, -6, 0] }}
-                transition={{ duration: 8.8, repeat: Infinity, ease: 'easeInOut' }}
-                className="h-full w-full object-cover"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#14081B]/45 via-transparent to-[#F5C6D8]/20" />
-              <motion.div
-                aria-hidden="true"
-                animate={{ x: ['-140%', '230%'] }}
-                transition={{ duration: 3.6, repeat: Infinity, repeatDelay: 2.4, delay: 0.9, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-              />
-            </motion.div>
-
-            {/* Bottom-Outer Left Photo Card: Mirror Portrait */}
-            <motion.div
-              initial={{ opacity: 0, y: 80, x: -30, rotate: -6, scale: 0.86 }}
-              animate={{
-                opacity: 0.96,
-                x: 0,
-                y: [0, -12, 0],
-                rotate: [1.4, -1.6, 1.4],
-                scale: [1, 1.025, 1],
-              }}
-              transition={{
-                opacity: { duration: 1.05, delay: 0.18, ease: EASE_OUT_EXPO },
-                x: { duration: 1.05, delay: 0.18, ease: EASE_OUT_EXPO },
-                scale: { duration: 7.4, repeat: Infinity, ease: 'easeInOut' },
-                y: { duration: 6.2, repeat: Infinity, ease: 'easeInOut' },
-                rotate: { duration: 8.2, repeat: Infinity, ease: 'easeInOut' },
-              }}
-              className="col-span-1 row-span-5 relative overflow-hidden rounded-3xl ring-1 ring-white/30 shadow-2xl shadow-black/60"
-            >
-              <motion.img
-                src={SIDE_PHOTO_MIRROR}
-                alt="Portrait dans le miroir"
-                animate={{ scale: [1.04, 1.18, 1.04], x: [0, 8, 0] }}
-                transition={{ duration: 9.2, repeat: Infinity, ease: 'easeInOut' }}
-                className="h-full w-full object-cover"
-              />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0713]/60 via-transparent to-[#7C4D8B]/20" />
-              <motion.div
-                aria-hidden="true"
-                animate={{ x: ['-140%', '230%'] }}
-                transition={{ duration: 4.0, repeat: Infinity, repeatDelay: 2.8, delay: 1.6, ease: 'easeInOut' }}
+                animate={{ x: ['-140%', '220%'] }}
+                transition={{ duration: 4.4, repeat: Infinity, repeatDelay: 2.2, ease: 'easeInOut' }}
                 className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
               />
             </motion.div>
 
-            {/* Bottom-Inner Left Split Stack: Neon Couple Video + Restaurant Date Photo */}
-            <div className="col-span-1 row-span-6 grid grid-rows-2 gap-3">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.84, y: 40 }}
-                animate={{
-                  opacity: 0.96,
-                  y: [4, -9, 4],
-                  rotate: [-1.4, 1.4, -1.4],
-                  scale: 1,
-                }}
-                transition={{
-                  opacity: { duration: 1.0, delay: 0.24, ease: EASE_OUT_EXPO },
-                  scale: { duration: 1.0, delay: 0.24, ease: EASE_OUT_EXPO },
-                  y: { duration: 6.0, repeat: Infinity, ease: 'easeInOut' },
-                  rotate: { duration: 7.4, repeat: Infinity, ease: 'easeInOut' },
-                }}
-                className="relative overflow-hidden rounded-2xl ring-1 ring-white/30 shadow-xl shadow-blue-950/55"
-              >
-                <video
-                  src={SIDE_VIDEO_NEON}
-                  muted
-                  autoPlay
-                  loop
-                  playsInline
-                  preload="auto"
-                  className="h-full w-full object-cover scale-[1.06]"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tl from-[#0E0713]/50 via-transparent to-indigo-400/20" />
-              </motion.div>
+            {/* Staggered Floating Photo Card: Mirror Portrait */}
+            <motion.div
+              initial={{ opacity: 0, y: -60, rotate: 5, scale: 0.88 }}
+              animate={{
+                opacity: 1,
+                y: [18, -6, 18],
+                rotate: [1.8, -1.2, 1.8],
+                scale: 1,
+              }}
+              transition={{
+                opacity: { duration: 1.05, delay: 0.14, ease: EASE_OUT_EXPO },
+                scale: { duration: 1.05, delay: 0.14, ease: EASE_OUT_EXPO },
+                y: { duration: 7.4, repeat: Infinity, ease: 'easeInOut' },
+                rotate: { duration: 8.6, repeat: Infinity, ease: 'easeInOut' },
+              }}
+              className="col-span-1 row-span-7 relative overflow-hidden rounded-3xl ring-1 ring-white/25 shadow-2xl shadow-black/60"
+            >
+              <motion.img
+                src={SIDE_PHOTO_MIRROR}
+                alt="Portrait dans le miroir"
+                animate={{ scale: [1.03, 1.15, 1.03], x: [0, -8, 0] }}
+                transition={{ duration: 10, repeat: Infinity, ease: 'easeInOut' }}
+                className="h-full w-full object-cover"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#14081B]/55 via-transparent to-[#E8A5C0]/15" />
+            </motion.div>
 
-              <motion.div
-                initial={{ opacity: 0, scale: 0.84, y: 60 }}
-                animate={{
-                  opacity: 0.95,
-                  y: [-4, 8, -4],
-                  rotate: [1.3, -1.3, 1.3],
-                  scale: 1,
-                }}
-                transition={{
-                  opacity: { duration: 1.05, delay: 0.3, ease: EASE_OUT_EXPO },
-                  scale: { duration: 1.05, delay: 0.3, ease: EASE_OUT_EXPO },
-                  y: { duration: 6.6, repeat: Infinity, ease: 'easeInOut' },
-                  rotate: { duration: 8.1, repeat: Infinity, ease: 'easeInOut' },
-                }}
-                className="relative overflow-hidden rounded-2xl ring-1 ring-white/25 shadow-xl"
-              >
-                <motion.img
-                  src={SIDE_PHOTO_DATE}
-                  alt="Moment complice"
-                  animate={{ scale: [1.16, 1.04, 1.16], y: [5, -6, 5] }}
-                  transition={{ duration: 8.6, repeat: Infinity, ease: 'easeInOut' }}
-                  className="h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0713]/60 via-transparent to-amber-300/15" />
-              </motion.div>
-            </div>
+            {/* Bottom-Left Wide Echo Card: Restaurant Date close-up */}
+            <motion.div
+              initial={{ opacity: 0, y: 65, scale: 0.9 }}
+              animate={{
+                opacity: 0.92,
+                y: [0, -8, 0],
+                rotate: [0.8, -0.9, 0.8],
+                scale: 1,
+              }}
+              transition={{
+                opacity: { duration: 1.1, delay: 0.22, ease: EASE_OUT_EXPO },
+                scale: { duration: 1.1, delay: 0.22, ease: EASE_OUT_EXPO },
+                y: { duration: 6.9, repeat: Infinity, ease: 'easeInOut' },
+                rotate: { duration: 9, repeat: Infinity, ease: 'easeInOut' },
+              }}
+              className="col-span-1 row-span-4 relative overflow-hidden rounded-3xl ring-1 ring-white/20 shadow-xl"
+            >
+              <motion.img
+                src={SIDE_PHOTO_DATE}
+                alt="Moment complice"
+                animate={{ scale: [1.14, 1.04, 1.14], y: [4, -6, 4] }}
+                transition={{ duration: 9.2, repeat: Infinity, ease: 'easeInOut' }}
+                className="h-full w-full object-cover object-center"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0713]/70 via-transparent to-[#7C4D8B]/20" />
+            </motion.div>
+
+            {/* Bottom-Inner Left Animated Video: Neon Couple */}
+            <motion.div
+              initial={{ opacity: 0, y: 70, rotate: -4, scale: 0.9 }}
+              animate={{
+                opacity: 0.94,
+                y: [6, -10, 6],
+                rotate: [-1.2, 1.2, -1.2],
+                scale: 1,
+              }}
+              transition={{
+                opacity: { duration: 1.1, delay: 0.28, ease: EASE_OUT_EXPO },
+                scale: { duration: 1.1, delay: 0.28, ease: EASE_OUT_EXPO },
+                y: { duration: 7.2, repeat: Infinity, ease: 'easeInOut' },
+                rotate: { duration: 8.2, repeat: Infinity, ease: 'easeInOut' },
+              }}
+              className="col-span-1 row-span-5 relative overflow-hidden rounded-3xl ring-1 ring-white/25 shadow-2xl shadow-blue-950/50"
+            >
+              <video
+                src={SIDE_VIDEO_NEON}
+                muted
+                autoPlay
+                loop
+                playsInline
+                preload="auto"
+                className="h-full w-full object-cover scale-[1.06]"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tl from-[#0E0713]/55 via-transparent to-indigo-400/15" />
+            </motion.div>
           </motion.div>
 
-          {/* CENTER COLUMN BACKDROP (4 cols - clean breathing space behind the dancing girl) */}
+          {/* CENTER COLUMN BACKDROP (4 cols - behind the hero video) */}
           <div className="col-span-4 h-full relative" />
 
           {/* RIGHT WING (4 cols) */}
@@ -641,59 +495,55 @@ export function WelcomeVideoIntro({ onComplete }: WelcomeVideoIntroProps) {
           >
             {/* Top-Inner Right Photo Card: Restaurant Date */}
             <motion.div
-              initial={{ opacity: 0, y: -80, rotate: -7, rotateY: 14, scale: 0.84 }}
+              initial={{ opacity: 0, y: -60, rotate: -5, scale: 0.88 }}
               animate={{
                 opacity: 1,
-                y: [14, -12, 14],
-                rotate: [-2.0, 1.6, -2.0],
-                rotateY: [5, -5, 5],
-                scale: [1, 1.03, 1],
+                y: [14, -10, 14],
+                rotate: [-1.6, 1.4, -1.6],
+                scale: 1,
               }}
               transition={{
-                opacity: { duration: 0.95, delay: 0.12, ease: EASE_OUT_EXPO },
-                scale: { duration: 7.4, repeat: Infinity, ease: 'easeInOut' },
-                y: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
-                rotate: { duration: 7.9, repeat: Infinity, ease: 'easeInOut' },
-                rotateY: { duration: 8.8, repeat: Infinity, ease: 'easeInOut' },
+                opacity: { duration: 1.0, delay: 0.12, ease: EASE_OUT_EXPO },
+                scale: { duration: 1.0, delay: 0.12, ease: EASE_OUT_EXPO },
+                y: { duration: 7.6, repeat: Infinity, ease: 'easeInOut' },
+                rotate: { duration: 8.4, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className="col-span-1 row-span-6 relative overflow-hidden rounded-3xl ring-2 ring-white/30 shadow-2xl shadow-black/60"
+              className="col-span-1 row-span-7 relative overflow-hidden rounded-3xl ring-1 ring-white/25 shadow-2xl shadow-black/60"
             >
               <motion.img
                 src={SIDE_PHOTO_DATE}
                 alt="Sortie au restaurant"
-                animate={{ scale: [1.04, 1.18, 1.04], x: [0, 10, 0] }}
-                transition={{ duration: 9.0, repeat: Infinity, ease: 'easeInOut' }}
+                animate={{ scale: [1.04, 1.16, 1.04], x: [0, 8, 0] }}
+                transition={{ duration: 9.8, repeat: Infinity, ease: 'easeInOut' }}
                 className="h-full w-full object-cover"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tl from-[#14081B]/50 via-transparent to-amber-300/15" />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tl from-[#14081B]/55 via-transparent to-amber-300/10" />
               <motion.div
                 aria-hidden="true"
-                animate={{ x: ['-140%', '230%'] }}
-                transition={{ duration: 3.7, repeat: Infinity, repeatDelay: 2.3, delay: 1.1, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
+                animate={{ x: ['-140%', '220%'] }}
+                transition={{ duration: 4.8, repeat: Infinity, repeatDelay: 2.8, delay: 1.2, ease: 'easeInOut' }}
+                className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent"
               />
             </motion.div>
 
-            {/* Top-Outer Right Tall Video Card: Neon Couple (muted) */}
+            {/* Top-Outer Right Tall Video Card: Neon Couple */}
             <motion.div
-              initial={{ opacity: 0, x: 90, rotate: 8, rotateY: -16, scale: 0.85 }}
+              initial={{ opacity: 0, x: 70, rotate: 6, scale: 0.9 }}
               animate={{
                 opacity: 1,
                 x: 0,
-                rotate: [1.8, -1.4, 1.8],
-                rotateY: [-4, 4, -4],
-                y: [0, -14, 0],
-                scale: [1, 1.025, 1],
+                rotate: [1.5, -1.1, 1.5],
+                y: [0, -12, 0],
+                scale: 1,
               }}
               transition={{
-                opacity: { duration: 0.9, delay: 0.06, ease: EASE_OUT_EXPO },
-                x: { duration: 1.0, delay: 0.06, ease: EASE_OUT_EXPO },
-                scale: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
-                rotate: { duration: 7.5, repeat: Infinity, ease: 'easeInOut' },
-                rotateY: { duration: 8.6, repeat: Infinity, ease: 'easeInOut' },
-                y: { duration: 5.9, repeat: Infinity, ease: 'easeInOut' },
+                opacity: { duration: 0.95, delay: 0.06, ease: EASE_OUT_EXPO },
+                x: { duration: 1.05, delay: 0.06, ease: EASE_OUT_EXPO },
+                scale: { duration: 1.05, delay: 0.06, ease: EASE_OUT_EXPO },
+                rotate: { duration: 8.2, repeat: Infinity, ease: 'easeInOut' },
+                y: { duration: 6.2, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className="col-span-1 row-span-7 relative overflow-hidden rounded-3xl ring-1 ring-white/30 shadow-2xl shadow-indigo-950/65"
+              className="col-span-1 row-span-8 relative overflow-hidden rounded-3xl ring-1 ring-white/25 shadow-2xl shadow-indigo-950/60"
             >
               <video
                 src={SIDE_VIDEO_NEON}
@@ -702,107 +552,65 @@ export function WelcomeVideoIntro({ onComplete }: WelcomeVideoIntroProps) {
                 loop
                 playsInline
                 preload="auto"
-                className="h-full w-full object-cover scale-[1.05]"
+                className="h-full w-full object-cover scale-[1.04]"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0713]/55 via-transparent to-blue-400/20" />
-              <motion.div
-                aria-hidden="true"
-                animate={{ x: ['-140%', '230%'] }}
-                transition={{ duration: 3.5, repeat: Infinity, repeatDelay: 2.6, delay: 0.5, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent"
-              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0713]/60 via-transparent to-blue-400/15" />
             </motion.div>
 
-            {/* Bottom-Inner Right Split Stack: Mirror Photo + Burgundy Twists Video */}
-            <div className="col-span-1 row-span-6 grid grid-rows-2 gap-3">
-              <motion.div
-                initial={{ opacity: 0, scale: 0.84, y: 40 }}
-                animate={{
-                  opacity: 0.95,
-                  y: [-4, 8, -4],
-                  rotate: [1.4, -1.4, 1.4],
-                  scale: 1,
-                }}
-                transition={{
-                  opacity: { duration: 1.0, delay: 0.22, ease: EASE_OUT_EXPO },
-                  scale: { duration: 1.0, delay: 0.22, ease: EASE_OUT_EXPO },
-                  y: { duration: 6.4, repeat: Infinity, ease: 'easeInOut' },
-                  rotate: { duration: 7.6, repeat: Infinity, ease: 'easeInOut' },
-                }}
-                className="relative overflow-hidden rounded-2xl ring-1 ring-white/25 shadow-xl"
-              >
-                <motion.img
-                  src={SIDE_PHOTO_MIRROR}
-                  alt="Reflet miroir"
-                  animate={{ scale: [1.16, 1.04, 1.16], y: [-5, 6, -5] }}
-                  transition={{ duration: 8.9, repeat: Infinity, ease: 'easeInOut' }}
-                  className="h-full w-full object-cover"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0713]/60 via-transparent to-[#7C4D8B]/20" />
-              </motion.div>
-
-              <motion.div
-                initial={{ opacity: 0, scale: 0.84, y: 60 }}
-                animate={{
-                  opacity: 0.96,
-                  y: [5, -9, 5],
-                  rotate: [-1.2, 1.2, -1.2],
-                  scale: 1,
-                }}
-                transition={{
-                  opacity: { duration: 1.05, delay: 0.28, ease: EASE_OUT_EXPO },
-                  scale: { duration: 1.05, delay: 0.28, ease: EASE_OUT_EXPO },
-                  y: { duration: 6.1, repeat: Infinity, ease: 'easeInOut' },
-                  rotate: { duration: 8.0, repeat: Infinity, ease: 'easeInOut' },
-                }}
-                className="relative overflow-hidden rounded-2xl ring-1 ring-white/30 shadow-xl shadow-purple-950/55"
-              >
-                <video
-                  src={SIDE_VIDEO_BRAIDS}
-                  muted
-                  autoPlay
-                  loop
-                  playsInline
-                  preload="auto"
-                  className="h-full w-full object-cover object-top scale-[1.08]"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0E0713]/50 via-transparent to-[#E8A5C0]/20" />
-              </motion.div>
-            </div>
-
-            {/* Bottom-Outer Right Photo Card: Classic Uploaded Photo Echo */}
+            {/* Bottom-Inner Right Animated Video Echo: Burgundy Twists */}
             <motion.div
-              initial={{ opacity: 0, y: 80, x: 30, rotate: 6, scale: 0.86 }}
+              initial={{ opacity: 0, y: 70, rotate: 4, scale: 0.9 }}
               animate={{
-                opacity: 0.96,
-                x: 0,
-                y: [0, -12, 0],
-                rotate: [-1.4, 1.6, -1.4],
-                scale: [1, 1.025, 1],
+                opacity: 0.94,
+                y: [8, -8, 8],
+                rotate: [1.2, -1.2, 1.2],
+                scale: 1,
               }}
               transition={{
-                opacity: { duration: 1.05, delay: 0.26, ease: EASE_OUT_EXPO },
-                x: { duration: 1.05, delay: 0.26, ease: EASE_OUT_EXPO },
-                scale: { duration: 7.0, repeat: Infinity, ease: 'easeInOut' },
-                y: { duration: 6.5, repeat: Infinity, ease: 'easeInOut' },
-                rotate: { duration: 8.4, repeat: Infinity, ease: 'easeInOut' },
+                opacity: { duration: 1.1, delay: 0.24, ease: EASE_OUT_EXPO },
+                scale: { duration: 1.1, delay: 0.24, ease: EASE_OUT_EXPO },
+                y: { duration: 6.8, repeat: Infinity, ease: 'easeInOut' },
+                rotate: { duration: 8.8, repeat: Infinity, ease: 'easeInOut' },
               }}
-              className="col-span-1 row-span-5 relative overflow-hidden rounded-3xl ring-2 ring-[#E8A5C0]/40 shadow-2xl shadow-purple-950/60"
+              className="col-span-1 row-span-5 relative overflow-hidden rounded-3xl ring-1 ring-white/25 shadow-2xl shadow-purple-950/50"
+            >
+              <video
+                src={SIDE_VIDEO_BRAIDS}
+                muted
+                autoPlay
+                loop
+                playsInline
+                preload="auto"
+                className="h-full w-full object-cover object-top scale-[1.08]"
+              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-[#0E0713]/55 via-transparent to-[#E8A5C0]/15" />
+            </motion.div>
+
+            {/* Bottom-Outer Right Photo Card: Mirror Portrait Echo */}
+            <motion.div
+              initial={{ opacity: 0, y: 65, scale: 0.9 }}
+              animate={{
+                opacity: 0.92,
+                y: [0, -10, 0],
+                rotate: [-1, 1, -1],
+                scale: 1,
+              }}
+              transition={{
+                opacity: { duration: 1.15, delay: 0.3, ease: EASE_OUT_EXPO },
+                scale: { duration: 1.15, delay: 0.3, ease: EASE_OUT_EXPO },
+                y: { duration: 7.4, repeat: Infinity, ease: 'easeInOut' },
+                rotate: { duration: 9.2, repeat: Infinity, ease: 'easeInOut' },
+              }}
+              className="col-span-1 row-span-4 relative overflow-hidden rounded-3xl ring-1 ring-white/20 shadow-xl"
             >
               <motion.img
-                src={SIDE_PHOTO_CLASSIC}
-                alt="Souvenir Prunelle Care"
-                animate={{ scale: [1.18, 1.04, 1.18], y: [-6, 6, -6] }}
-                transition={{ duration: 9.4, repeat: Infinity, ease: 'easeInOut' }}
-                className="h-full w-full object-cover object-top"
+                src={SIDE_PHOTO_MIRROR}
+                alt="Reflet miroir"
+                animate={{ scale: [1.16, 1.04, 1.16], y: [-5, 6, -5] }}
+                transition={{ duration: 9.5, repeat: Infinity, ease: 'easeInOut' }}
+                className="h-full w-full object-cover"
               />
-              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0713]/60 via-transparent to-[#E8A5C0]/20" />
-              <motion.div
-                aria-hidden="true"
-                animate={{ x: ['-140%', '230%'] }}
-                transition={{ duration: 3.8, repeat: Infinity, repeatDelay: 2.5, delay: 1.9, ease: 'easeInOut' }}
-                className="pointer-events-none absolute inset-y-0 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/30 to-transparent"
-              />
+              <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0E0713]/70 via-transparent to-[#7C4D8B]/20" />
             </motion.div>
           </motion.div>
         </div>
@@ -810,75 +618,48 @@ export function WelcomeVideoIntro({ onComplete }: WelcomeVideoIntroProps) {
         {/* Soft radial vignette guiding eyes to the center dancing video */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(14,7,19,0.22)_24%,rgba(14,7,19,0.58)_100%)]"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(14,7,19,0.28)_24%,rgba(14,7,19,0.62)_100%)]"
         />
       </div>
 
-      {/* LAYER 1: Floating Bokeh Orbs, 3 Flowing Silk Ribbons & Drifting Luminous Stardust */}
+      {/* LAYER 1: Flowing Silk Ribbons & Drifting Luminous Stardust */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 overflow-hidden">
-        {BOKEH_ORBS.map((orb) => (
-          <motion.div
-            key={orb.id}
-            animate={{
-              x: [0, orb.dx, -orb.dx * 0.6, 0],
-              y: [0, orb.dy, -orb.dy * 0.6, 0],
-              scale: [1, 1.28, 0.92, 1],
-              opacity: [0.45, 0.85, 0.45],
-            }}
-            transition={{ duration: orb.duration, repeat: Infinity, ease: 'easeInOut' }}
-            className={`absolute rounded-full blur-2xl ${orb.pos}`}
-          />
-        ))}
-
         <motion.svg
           viewBox="0 0 1440 900"
           fill="none"
           preserveAspectRatio="none"
-          animate={{ y: [0, -20, 0], x: [0, 16, 0] }}
-          transition={{ duration: 8.5, repeat: Infinity, ease: 'easeInOut' }}
-          className="absolute inset-0 h-full w-full opacity-65"
+          animate={{ y: [0, -18, 0], x: [0, 14, 0] }}
+          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
+          className="absolute inset-0 h-full w-full opacity-55"
         >
           <defs>
             <linearGradient id="intro-silk-a" x1="0%" y1="0%" x2="100%" y2="0%">
               <stop offset="0%" stopColor="#E8A5C0" stopOpacity="0" />
-              <stop offset="30%" stopColor="#F5C6D8" stopOpacity="0.8" />
-              <stop offset="65%" stopColor="#C9A0DC" stopOpacity="0.8" />
+              <stop offset="35%" stopColor="#E8A5C0" stopOpacity="0.65" />
+              <stop offset="65%" stopColor="#C9A0DC" stopOpacity="0.7" />
               <stop offset="100%" stopColor="#93C5FD" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="intro-silk-b" x1="100%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="#FDE68A" stopOpacity="0" />
-              <stop offset="50%" stopColor="#F5D6E3" stopOpacity="0.65" />
+              <stop offset="50%" stopColor="#F5D6E3" stopOpacity="0.5" />
               <stop offset="100%" stopColor="#7C4D8B" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="intro-silk-c" x1="0%" y1="100%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#93C5FD" stopOpacity="0" />
-              <stop offset="48%" stopColor="#FFFFFF" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="#E8A5C0" stopOpacity="0" />
             </linearGradient>
           </defs>
           <motion.path
-            d="M-80 260 C 260 95, 560 490, 920 250 C 1180 85, 1340 340, 1540 190"
+            d="M-80 280 C 280 120, 560 490, 920 260 C 1180 95, 1340 340, 1540 210"
             stroke="url(#intro-silk-a)"
-            strokeWidth="2.6"
+            strokeWidth="2.4"
             initial={{ pathLength: 0, opacity: 0 }}
             animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ duration: 1.6, ease: EASE_OUT_EXPO }}
+            transition={{ duration: 1.8, ease: EASE_OUT_EXPO }}
           />
           <motion.path
-            d="M-80 650 C 310 790, 620 420, 980 620 C 1220 755, 1380 530, 1540 605"
+            d="M-80 650 C 310 780, 620 430, 980 620 C 1220 750, 1380 540, 1540 610"
             stroke="url(#intro-silk-b)"
-            strokeWidth="2.2"
+            strokeWidth="1.9"
             initial={{ pathLength: 0, opacity: 0 }}
             animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ duration: 1.9, delay: 0.2, ease: EASE_OUT_EXPO }}
-          />
-          <motion.path
-            d="M-60 470 C 320 340, 660 610, 1020 430 C 1260 310, 1400 490, 1540 410"
-            stroke="url(#intro-silk-c)"
-            strokeWidth="1.6"
-            initial={{ pathLength: 0, opacity: 0 }}
-            animate={{ pathLength: 1, opacity: 1 }}
-            transition={{ duration: 2.2, delay: 0.35, ease: EASE_OUT_EXPO }}
+            transition={{ duration: 2.1, delay: 0.25, ease: EASE_OUT_EXPO }}
           />
         </motion.svg>
 
