@@ -19,6 +19,7 @@ import {
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { CycleCareProvider, useCycleCare } from './context/CycleCareContext';
 import { LandingHero } from './components/LandingHero';
+import { WelcomeVideoIntro } from './components/WelcomeVideoIntro';
 import { DashboardView } from './components/DashboardView';
 import { CalendarView } from './components/CalendarView';
 import { IntimacyView } from './components/IntimacyView';
@@ -65,6 +66,7 @@ function PrunelleCareShell() {
     updateGeneralProfile,
   } = useCycleCare();
 
+  const [showIntro, setShowIntro] = useState(true);
   const [showLanding, setShowLanding] = useState(true);
   const [activeTab, setActiveTab] = useState<NavTab>('accueil');
   const [sheetDate, setSheetDate] = useState<string | null>(null);
@@ -88,7 +90,9 @@ function PrunelleCareShell() {
       <SiteBackground />
       <div className="relative z-10 min-h-screen">
         <AnimatePresence mode="wait">
-          {showLanding ? (
+          {showIntro ? (
+            <WelcomeVideoIntro key="intro" onComplete={() => setShowIntro(false)} />
+          ) : showLanding ? (
             <LandingHero key="landing" onStart={() => setShowLanding(false)} />
           ) : (
             <motion.div
