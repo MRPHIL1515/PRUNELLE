@@ -79,12 +79,29 @@ function createDefaultLocalProfile(theme: ThemeMode = 'light'): UserProfile {
 }
 
 function loadLocalStore(): LocalStorePayload {
+  const needsLightMigration = (() => {
+    try {
+      if (localStorage.getItem('prunelle_ivory_default_v1') !== '1') {
+        localStorage.setItem('prunelle_ivory_default_v1', '1');
+        localStorage.setItem('cc_theme', 'light');
+        return true;
+      }
+      return false;
+    } catch {
+      return false;
+    }
+  })();
+
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<LocalStorePayload>;
+      const mergedProfile = { ...createDefaultLocalProfile('light'), ...(parsed.profile || {}) };
+      if (needsLightMigration) {
+        mergedProfile.theme = 'light';
+      }
       return {
-        profile: { ...createDefaultLocalProfile(), ...(parsed.profile || {}) },
+        profile: mergedProfile,
         dailyLogs: Array.isArray(parsed.dailyLogs) ? parsed.dailyLogs : [],
         intimacyLogs: Array.isArray(parsed.intimacyLogs) ? parsed.intimacyLogs : [],
         contraceptionLogs: Array.isArray(parsed.contraceptionLogs) ? parsed.contraceptionLogs : [],
@@ -95,7 +112,7 @@ function loadLocalStore(): LocalStorePayload {
   } catch {
     // Fallback to clean store
   }
-  const savedTheme = localStorage.getItem('cc_theme');
+  const savedTheme = needsLightMigration ? 'light' : localStorage.getItem('cc_theme');
   const initialTheme: ThemeMode =
     savedTheme === 'dark' || savedTheme === 'light' || savedTheme === 'system' ? savedTheme : 'light';
   return {

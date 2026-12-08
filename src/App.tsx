@@ -8,6 +8,7 @@ import {
   Heart,
   Home,
   Menu,
+  MessageCircleHeart,
   Moon,
   Pill,
   Plus,
@@ -28,6 +29,7 @@ import { ContraceptionView } from './components/ContraceptionView';
 import { PregnancyView } from './components/PregnancyView';
 import { StatsHistoryView } from './components/StatsHistoryView';
 import { RemindersPrivacyView } from './components/RemindersPrivacyView';
+import { NayaChatView } from './components/NayaChatView';
 import { DayEditorSheet } from './components/DayEditorSheet';
 import { OfflineIndicator, PWAInstallButton } from './components/PWAInstallButton';
 import { EASE_OUT_EXPO, SPRING_SNAPPY, SPRING_SOFT } from './components/MotionPrimitives';
@@ -35,6 +37,7 @@ import { SiteBackground } from './components/SiteBackground';
 
 type NavTab =
   | 'accueil'
+  | 'naya'
   | 'calendrier'
   | 'rapports'
   | 'symptomes'
@@ -45,6 +48,7 @@ type NavTab =
 
 const NAV_ITEMS: { id: NavTab; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
   { id: 'accueil', label: 'Tableau de bord', icon: Home },
+  { id: 'naya', label: 'Naya · Discussion', icon: MessageCircleHeart },
   { id: 'calendrier', label: 'Calendrier', icon: CalendarIcon },
   { id: 'rapports', label: 'Rapports sexuels', icon: Heart },
   { id: 'symptomes', label: 'Symptômes', icon: Sparkles },
@@ -73,6 +77,15 @@ function PrunelleCareShell() {
   const [sheetTab, setSheetTab] = useState<'cycle' | 'symptoms' | 'intimacy' | 'extra'>('cycle');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
+  const handleCompleteIntro = () => {
+    setShowIntro(false);
+  };
+
+  const handleStartWorkspace = (initialTab: 'accueil' | 'naya' = 'accueil') => {
+    setActiveTab(initialTab);
+    setShowLanding(false);
+  };
+
   const handleOpenDay = (
     dateStr: string,
     tab: 'cycle' | 'symptoms' | 'intimacy' | 'extra' = 'cycle'
@@ -86,25 +99,29 @@ function PrunelleCareShell() {
   };
 
   return (
-    <div className="relative min-h-screen">
+    <div className="relative min-h-screen bg-[var(--cc-bg)] text-[var(--cc-text)]">
       <SiteBackground />
       <div className="relative z-10 min-h-screen">
         <AnimatePresence mode="wait">
           {showIntro ? (
-            <WelcomeVideoIntro key="intro" onComplete={() => setShowIntro(false)} />
+            <WelcomeVideoIntro key="intro" onComplete={handleCompleteIntro} />
           ) : showLanding ? (
-            <LandingHero key="landing" onStart={() => setShowLanding(false)} />
+            <LandingHero
+              key="landing"
+              onStart={handleStartWorkspace}
+              onReplayIntro={() => setShowIntro(true)}
+            />
           ) : (
             <motion.div
               key="workspace"
-              initial={{ opacity: 0, y: 12 }}
-              animate={{ opacity: 1, y: 0 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="min-h-screen flex bg-transparent text-[var(--cc-text)]"
+              transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+              className="min-h-screen flex bg-[var(--cc-bg)] text-[var(--cc-text)]"
             >
               {/* Desktop Sidebar */}
-              <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-[var(--cc-border)] bg-[var(--cc-surface)] backdrop-blur-md px-4 py-6 justify-between">
+              <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 border-r border-[var(--cc-border)] bg-[var(--cc-surface)] px-4 py-6 justify-between">
             <div className="space-y-6">
               <div className="px-2">
                 <button
@@ -121,27 +138,19 @@ function PrunelleCareShell() {
                   const Icon = item.icon;
                   const isActive = activeTab === item.id;
                   return (
-                    <motion.button
+                    <button
                       key={item.id}
                       type="button"
-                      whileTap={{ scale: 0.98 }}
                       onClick={() => setActiveTab(item.id)}
-                      className={`relative w-full min-h-[44px] px-3 py-2.5 rounded-xl text-sm font-medium flex items-center gap-3 transition-colors text-left ${
+                      className={`w-full min-h-[42px] px-3 py-2 rounded-xl text-sm font-medium flex items-center gap-3 transition-colors text-left ${
                         isActive
-                          ? 'text-white'
+                          ? 'bg-[var(--cc-primary)] text-white'
                           : 'text-[var(--cc-text-muted)] hover:bg-[var(--cc-surface-alt)] hover:text-[var(--cc-text)]'
                       }`}
                     >
-                      {isActive && (
-                        <motion.span
-                          layoutId="sidebar-active-bg"
-                          transition={SPRING_SNAPPY}
-                          className="absolute inset-0 rounded-xl bg-[var(--cc-primary)] shadow-sm shadow-[#7C4D8B]/20"
-                        />
-                      )}
-                      <Icon className="relative z-10 h-4 w-4 shrink-0" />
-                      <span className="relative z-10 truncate">{item.label}</span>
-                    </motion.button>
+                      <Icon className="h-4 w-4 shrink-0" />
+                      <span className="truncate">{item.label}</span>
+                    </button>
                   );
                 })}
               </nav>
@@ -180,7 +189,7 @@ function PrunelleCareShell() {
           {/* Main Content Area */}
           <div className="flex-1 lg:pl-64 flex flex-col min-w-0">
             {/* Compact Mobile Top Header (48px) */}
-            <header className="lg:hidden sticky top-0 z-30 h-12 px-4 border-b border-[var(--cc-border)] bg-[var(--cc-bg)]/95 backdrop-blur-md flex items-center justify-between gap-4">
+            <header className="lg:hidden sticky top-0 z-30 h-12 px-4 border-b border-[var(--cc-border)] bg-[var(--cc-surface)] flex items-center justify-between gap-4">
               <button
                 type="button"
                 onClick={() => setShowLanding(true)}
@@ -225,10 +234,10 @@ function PrunelleCareShell() {
                 <AnimatePresence mode="wait">
                   <motion.div
                     key={activeTab}
-                    initial={{ opacity: 0, y: 10 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    exit={{ opacity: 0, y: -6 }}
-                    transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.14 }}
                   >
                     {activeTab === 'accueil' && (
                       <DashboardView
@@ -236,6 +245,7 @@ function PrunelleCareShell() {
                         onNavigate={(t) => setActiveTab(t as NavTab)}
                       />
                     )}
+                    {activeTab === 'naya' && <NayaChatView />}
                     {activeTab === 'calendrier' && <CalendarView onOpenDay={handleOpenDay} />}
                     {activeTab === 'rapports' && <IntimacyView />}
                     {activeTab === 'symptomes' && <SymptomsView />}
@@ -254,12 +264,12 @@ function PrunelleCareShell() {
           {/* Fixed Mobile Bottom Navigation Bar (64px) */}
           <nav
             aria-label="Navigation mobile"
-            className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 border-t border-[var(--cc-border)] bg-[var(--cc-bg)]/95 backdrop-blur-md grid grid-cols-5 items-center"
+            className="lg:hidden fixed bottom-0 left-0 right-0 z-40 h-16 border-t border-[var(--cc-border)] bg-[var(--cc-surface)] grid grid-cols-5 items-center"
           >
             {[
               { id: 'accueil', label: 'Accueil', icon: Home },
               { id: 'calendrier', label: 'Calendrier', icon: CalendarIcon },
-              { id: 'rapports', label: 'Rapports', icon: Heart },
+              { id: 'naya', label: 'Naya', icon: MessageCircleHeart },
               { id: 'symptomes', label: 'Symptômes', icon: Sparkles },
             ].map((tab) => {
               const Icon = tab.icon;
@@ -298,12 +308,16 @@ function PrunelleCareShell() {
               onClick={() => setMobileMenuOpen((v) => !v)}
               className={`relative h-full flex flex-col items-center justify-center gap-1 ${
                 mobileMenuOpen ||
-                ['contraception', 'grossesse', 'statistiques', 'parametres'].includes(activeTab)
+                ['rapports', 'contraception', 'grossesse', 'statistiques', 'parametres'].includes(
+                  activeTab
+                )
                   ? 'text-[var(--cc-primary)]'
                   : 'text-[var(--cc-text-muted)]'
               }`}
             >
-              {['contraception', 'grossesse', 'statistiques', 'parametres'].includes(activeTab) && (
+              {['rapports', 'contraception', 'grossesse', 'statistiques', 'parametres'].includes(
+                activeTab
+              ) && (
                 <motion.span
                   layoutId="mobile-tab-indicator"
                   transition={SPRING_SNAPPY}
@@ -351,6 +365,7 @@ function PrunelleCareShell() {
 
                   <div className="grid grid-cols-1 gap-2">
                     {[
+                      { id: 'rapports', label: 'Rapports sexuels', icon: Heart },
                       { id: 'contraception', label: 'Suivi de la contraception', icon: Pill },
                       { id: 'grossesse', label: 'Suivi de la grossesse', icon: TestTube },
                       { id: 'statistiques', label: 'Historique et statistiques', icon: BarChart3 },
