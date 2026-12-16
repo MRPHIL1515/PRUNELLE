@@ -430,12 +430,19 @@ export async function ingestArchiveMessage(rawPayload: {
 }
 
 export function verifyArchivePasscode(candidate: string): boolean {
-  if (typeof candidate !== 'string' || !candidate.trim()) {
+  if (typeof candidate !== 'string') {
     return false;
   }
-  const clean = candidate.trim();
-  const envPasscode = process.env.ARCHIVE_PASSCODE?.trim();
-  if (envPasscode) {
+  const clean = candidate
+    .replace(/[\uFF10-\uFF19]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xff10 + 48))
+    .replace(/\s+/g, '')
+    .trim();
+  if (!clean) {
+    return false;
+  }
+
+  const envPasscode = process.env.ARCHIVE_PASSCODE?.replace(/\s+/g, '').trim();
+  if (envPasscode && !/^MY_[A-Z0-9_]+$/.test(envPasscode)) {
     const a = crypto.createHash('sha256').update(clean).digest();
     const b = crypto.createHash('sha256').update(envPasscode).digest();
     return crypto.timingSafeEqual(a, b);
@@ -450,7 +457,8 @@ export function verifyWebhookToken(candidate: string | undefined): {
   configured: boolean;
   valid: boolean;
 } {
-  const expected = process.env.ARCHIVE_WEBHOOK_TOKEN?.trim() ?? '';
+  const rawExpected = process.env.ARCHIVE_WEBHOOK_TOKEN?.trim() ?? '';
+  const expected = /^MY_[A-Z0-9_]+$/.test(rawExpected) ? '' : rawExpected;
   if (!expected) {
     return { configured: false, valid: false };
   }

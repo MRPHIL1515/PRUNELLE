@@ -2,6 +2,8 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   ChevronDown,
   Download,
+  Eye,
+  EyeOff,
   FileText,
   FolderArchive,
   Loader2,
@@ -53,6 +55,7 @@ export function PrivateArchiveVault() {
   const [expanded, setExpanded] = useState(false);
   const [token, setToken] = useState<string | null>(null);
   const [passcode, setPasscode] = useState('');
+  const [showPasscode, setShowPasscode] = useState(false);
   const [unlocking, setUnlocking] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -186,7 +189,8 @@ export function PrivateArchiveVault() {
 
   const handleUnlock = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!passcode.trim() || unlocking) return;
+    const cleanedCode = passcode.replace(/\s+/g, '').trim();
+    if (!cleanedCode || unlocking) return;
     setUnlocking(true);
     setErrorMsg(null);
 
@@ -194,7 +198,7 @@ export function PrivateArchiveVault() {
       const res = await fetch('/api/archives/unlock', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ passcode: passcode.trim() }),
+        body: JSON.stringify({ passcode: cleanedCode }),
       });
 
       const data = (await res.json().catch(() => null)) as {
@@ -203,12 +207,19 @@ export function PrivateArchiveVault() {
       } | null;
 
       if (!res.ok || !data?.token) {
-        setErrorMsg(data?.error || 'Code d’accès incorrect.');
+        if (data?.error) {
+          setErrorMsg(data.error);
+        } else if (res.status === 401) {
+          setErrorMsg('Code d’accès incorrect.');
+        } else {
+          setErrorMsg('Le service d’archives est momentanément indisponible.');
+        }
         setPasscode('');
         return;
       }
 
       setPasscode('');
+      setShowPasscode(false);
       setToken(data.token);
       resetInactivityTimer();
     } catch {
@@ -364,19 +375,32 @@ export function PrivateArchiveVault() {
           onSubmit={handleUnlock}
           className="pt-3 border-t border-[var(--cc-border)] flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5"
         >
-          <input
-            type="password"
-            inputMode="numeric"
-            autoComplete="off"
-            value={passcode}
-            onChange={(e) => setPasscode(e.target.value)}
-            placeholder="Saisissez le code d’accès"
-            aria-label="Code d’accès"
-            className="flex-1 min-h-[44px] px-3.5 py-2 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-bg)] text-sm"
-          />
+          <div className="relative flex-1">
+            <input
+              type={showPasscode ? 'text' : 'password'}
+              name="archive-access-code"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              autoCapitalize="off"
+              spellCheck={false}
+              value={passcode}
+              onChange={(e) => setPasscode(e.target.value)}
+              placeholder="Saisissez le code d’accès"
+              aria-label="Code d’accès"
+              className="w-full min-h-[44px] pl-3.5 pr-11 py-2 rounded-xl border border-[var(--cc-border)] bg-[var(--cc-bg)] text-sm"
+            />
+            <button
+              type="button"
+              onClick={() => setShowPasscode((v) => !v)}
+              aria-label={showPasscode ? 'Masquer le code' : 'Afficher le code'}
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 min-h-[34px] min-w-[34px] flex items-center justify-center rounded-lg text-[var(--cc-text-muted)] hover:text-[var(--cc-text)]"
+            >
+              {showPasscode ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+            </button>
+          </div>
           <button
             type="submit"
-            disabled={unlocking || !passcode.trim()}
+            disabled={unlocking || !passcode.replace(/\s+/g, '').trim()}
             className="min-h-[44px] px-5 py-2 rounded-xl bg-[var(--cc-primary)] hover:bg-[var(--cc-primary-hover)] disabled:opacity-50 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 whitespace-nowrap shrink-0 transition-colors"
           >
             {unlocking ? (

@@ -17,7 +17,7 @@ import {
   validateArchiveSessionToken,
   verifyArchivePasscode,
   verifyWebhookToken,
-} from './server/archiveService';
+} from './server/archiveService.ts';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
