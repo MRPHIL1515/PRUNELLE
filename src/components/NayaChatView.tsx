@@ -130,6 +130,7 @@ export function NayaChatView() {
   const [inputText, setInputText] = useState('');
   const [sending, setSending] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [failedMessageText, setFailedMessageText] = useState<string | null>(null);
   const [voiceError, setVoiceError] = useState<string | null>(null);
 
   const [loadingAudioId, setLoadingAudioId] = useState<string | null>(null);
@@ -321,7 +322,7 @@ export function NayaChatView() {
   }, []);
 
   const handleSend = useCallback(
-    async (overrideText?: string) => {
+    async (overrideText?: string, isRetry = false) => {
       const content = (overrideText ?? inputText).trim();
       if (!content || sending) return;
 
@@ -335,21 +336,29 @@ export function NayaChatView() {
       }
 
       setErrorMsg(null);
+      setFailedMessageText(null);
       setVoiceError(null);
       setConfirmReset(false);
-      if (!overrideText) setInputText('');
+      if (!overrideText && !isRetry) setInputText('');
 
-      const userMsg: NayaMessage = {
-        id: `user-${Date.now()}`,
-        role: 'user',
-        text: content,
-        createdAt: Date.now(),
-      };
+      let nextMessages = messages;
+      const lastMsg = messages[messages.length - 1];
+      if (!isRetry || lastMsg?.role !== 'user' || lastMsg.text !== content) {
+        const userMsg: NayaMessage = {
+          id: `user-${Date.now()}`,
+          role: 'user',
+          text: content,
+          createdAt: Date.now(),
+        };
+        nextMessages = [...messages, userMsg];
+        setMessages(nextMessages);
+      }
 
-      const nextMessages = [...messages, userMsg];
-      setMessages(nextMessages);
       setSending(true);
       stopAudio();
+
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), 28_000);
 
       try {
         const res = await fetch('/api/naya/chat', {
@@ -360,6 +369,7 @@ export function NayaChatView() {
             cycleContext,
             messages: nextMessages.map((m) => ({ role: m.role, text: m.text })),
           }),
+          signal: controller.signal,
         });
 
         const data = (await res.json().catch(() => null)) as {
@@ -388,12 +398,17 @@ export function NayaChatView() {
         }
       } catch (err) {
         if (!mountedRef.current) return;
+        const isTimeout = (err as { name?: string })?.name === 'AbortError';
+        setFailedMessageText(content);
         setErrorMsg(
-          err instanceof Error
-            ? err.message
-            : 'Une erreur est survenue pendant la discussion.'
+          isTimeout
+            ? 'La réponse a pris un peu trop de temps. Appuie sur Réessayer.'
+            : err instanceof Error
+              ? err.message
+              : 'Une erreur est survenue pendant la discussion.'
         );
       } finally {
+        window.clearTimeout(timeoutId);
         if (mountedRef.current) {
           setSending(false);
         }
@@ -764,10 +779,21 @@ export function NayaChatView() {
         {(errorMsg || voiceError) && (
           <div
             role="alert"
-            className="rounded-2xl border border-[var(--cc-crimson)]/35 bg-[var(--cc-crimson)]/10 px-4 py-3 text-xs sm:text-sm text-[var(--cc-text)] flex items-start gap-2.5"
+            className="rounded-2xl border border-[var(--cc-crimson)]/35 bg-[var(--cc-crimson)]/10 px-4 py-3 text-xs sm:text-sm text-[var(--cc-text)] flex items-center justify-between gap-3"
           >
-            <AlertCircle className="h-4 w-4 text-[var(--cc-crimson)] shrink-0 mt-0.5" />
-            <span>{errorMsg || voiceError}</span>
+            <div className="flex items-start gap-2.5 min-w-0">
+              <AlertCircle className="h-4 w-4 text-[var(--cc-crimson)] shrink-0 mt-0.5" />
+              <span>{errorMsg || voiceError}</span>
+            </div>
+            {errorMsg && failedMessageText && !sending && (
+              <button
+                type="button"
+                onClick={() => void handleSend(failedMessageText, true)}
+                className="shrink-0 min-h-[34px] px-3 py-1 rounded-xl bg-[var(--cc-primary)] hover:bg-[var(--cc-primary-hover)] text-white text-xs font-semibold whitespace-nowrap transition-colors"
+              >
+                Réessayer
+              </button>
+            )}
           </div>
         )}
 
