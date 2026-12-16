@@ -63,6 +63,7 @@ export function PrivateArchiveVault() {
   const [availableDates, setAvailableDates] = useState<string[]>([]);
   const [totalMessages, setTotalMessages] = useState(0);
   const [webhookConfigured, setWebhookConfigured] = useState(false);
+  const [storageMode, setStorageMode] = useState<'cloud_kv' | 'local_disk' | 'ephemeral_tmp' | null>(null);
   const [loadingList, setLoadingList] = useState(false);
 
   const [filterDate, setFilterDate] = useState('');
@@ -164,11 +165,13 @@ export function PrivateArchiveVault() {
           dates: string[];
           totalMessages: number;
           webhookConfigured: boolean;
+          storageMode?: 'cloud_kv' | 'local_disk' | 'ephemeral_tmp';
         };
         setFiles(Array.isArray(data.files) ? data.files : []);
         setAvailableDates(Array.isArray(data.dates) ? data.dates : []);
         setTotalMessages(Number(data.totalMessages) || 0);
         setWebhookConfigured(Boolean(data.webhookConfigured));
+        setStorageMode(data.storageMode ?? null);
         resetInactivityTimer();
       } catch (err) {
         setErrorMsg(
@@ -619,6 +622,15 @@ export function PrivateArchiveVault() {
                   </span>
                   .
                 </p>
+                {storageMode === 'ephemeral_tmp' && (
+                  <p className="pt-1 text-[11px] text-[var(--cc-primary)]">
+                    Mode temporaire actif sur cet hébergeur : ajoutez les variables{' '}
+                    <span className="font-medium">UPSTASH_REDIS_REST_URL</span> et{' '}
+                    <span className="font-medium">UPSTASH_REDIS_REST_TOKEN</span> (ou{' '}
+                    <span className="font-medium">KV_REST_API_URL</span> /{' '}
+                    <span className="font-medium">KV_REST_API_TOKEN</span>) pour conserver durablement les messages entre redémarrages.
+                  </p>
+                )}
               </div>
             )}
           </div>
