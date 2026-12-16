@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { useCycleCare } from '../context/CycleCareContext';
 import { PWAInstallButton } from './PWAInstallButton';
+import { PrivateArchiveVault } from './PrivateArchiveVault';
 import { exportCycleCarePdf } from '../lib/pdfExport';
 import { SPRING_SNAPPY } from './MotionPrimitives';
 import {
@@ -690,6 +691,8 @@ export function RemindersPrivacyView() {
             </p>
             <PWAInstallButton variant="full" alwaysShowGuideFallback />
           </section>
+
+          <PrivateArchiveVault />
 
           {/* Clear all data */}
           <section className="lg:col-span-2 rounded-2xl border border-rose-300 dark:border-rose-900 bg-rose-50/60 dark:bg-rose-950/30 backdrop-blur-md p-5 sm:p-6 space-y-4">

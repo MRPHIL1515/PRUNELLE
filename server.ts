@@ -4,6 +4,20 @@ import { createServer as createHttpServer } from 'node:http';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
+import {
+  buildFilteredSelectionPdf,
+  checkUnlockRateLimit,
+  clearUnlockFailures,
+  ingestArchiveMessage,
+  issueArchiveSessionToken,
+  listArchivedPdfs,
+  readArchivedPdfFile,
+  recordUnlockFailure,
+  revokeArchiveSessionToken,
+  validateArchiveSessionToken,
+  verifyArchivePasscode,
+  verifyWebhookToken,
+} from './server/archiveService';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -168,10 +182,213 @@ function getHttpStatusFromError(err: unknown): { status: number; message: string
 
 async function startServer() {
   const app = express();
+  app.set('trust proxy', 1);
   app.use(express.json({ limit: '1mb' }));
+
+  // Never expose private archive files directly through static/Vite middleware
+  app.use((req: Request, res: Response, next) => {
+    let decoded = req.path || '';
+    try {
+      decoded = decodeURIComponent(decoded);
+    } catch {
+      res.status(400).end();
+      return;
+    }
+    const lower = decoded.toLowerCase();
+    if (
+      lower.startsWith('/.data') ||
+      lower.startsWith('/private_archives') ||
+      lower.startsWith('/archives')
+    ) {
+      res.status(404).end();
+      return;
+    }
+    next();
+  });
 
   app.get('/api/health', (_req: Request, res: Response) => {
     res.json({ ok: true, nayaReady: Boolean(ai && ttsAi) });
+  });
+
+  // 1. Background webhook endpoint for phone messages (WhatsApp, SMS, other apps)
+  app.post('/api/archives/ingest', async (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const authHeader = req.header('authorization');
+    const bearer = authHeader?.startsWith('Bearer ') ? authHeader.slice(7).trim() : undefined;
+    const altHeader = req.header('x-archive-token')?.trim();
+    const tokenCheck = verifyWebhookToken(bearer || altHeader);
+
+    if (!tokenCheck.configured) {
+      res.status(503).json({
+        error: 'Webhook non configuré : définissez ARCHIVE_WEBHOOK_TOKEN dans les secrets serveur.',
+      });
+      return;
+    }
+    if (!tokenCheck.valid) {
+      res.status(401).json({ error: 'Jeton d’authentification invalide.' });
+      return;
+    }
+
+    const body = req.body as Record<string, unknown> | undefined;
+    if (!body || typeof body !== 'object') {
+      res.status(400).json({ error: 'Corps JSON invalide.' });
+      return;
+    }
+
+    try {
+      const result = await ingestArchiveMessage({
+        id: body.id,
+        source: body.source,
+        application: body.application,
+        expediteur: body.expediteur ?? body.sender,
+        message: body.message ?? body.text ?? body.body,
+        horodatage: body.horodatage ?? body.timestamp,
+      });
+
+      res.status(result.duplicate ? 200 : 201).json({
+        ok: true,
+        duplicate: result.duplicate,
+        id: result.message.id,
+        date: result.message.dateKey,
+        updatedFiles: result.updatedFiles,
+      });
+    } catch (err) {
+      if (err instanceof Error && err.message === 'EMPTY_MESSAGE') {
+        res.status(400).json({ error: 'Le champ message est requis.' });
+        return;
+      }
+      console.error('[Archive ingest error]', err);
+      res.status(500).json({ error: 'Erreur lors de l’archivage du message.' });
+    }
+  });
+
+  // 2. Unlock Settings extraction space with passcode
+  app.post('/api/archives/unlock', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    const clientKey = req.ip || 'unknown';
+    const rate = checkUnlockRateLimit(clientKey);
+    if (!rate.allowed) {
+      res.status(429).json({
+        error: `Trop de tentatives. Réessayez dans ${rate.retryAfterSeconds} s.`,
+      });
+      return;
+    }
+
+    const passcode = typeof (req.body as { passcode?: unknown })?.passcode === 'string'
+      ? (req.body as { passcode: string }).passcode
+      : '';
+
+    if (!verifyArchivePasscode(passcode)) {
+      recordUnlockFailure(clientKey);
+      res.status(401).json({ error: 'Code d’accès incorrect.' });
+      return;
+    }
+
+    clearUnlockFailures(clientKey);
+    const session = issueArchiveSessionToken();
+    res.json({
+      ok: true,
+      token: session.token,
+      expiresInMs: session.expiresInMs,
+    });
+  });
+
+  // 3. Lock session explicitly
+  app.post('/api/archives/lock', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    revokeArchiveSessionToken(req.header('authorization'));
+    res.json({ ok: true });
+  });
+
+  // 4. List archived PDFs (requires unlocked Bearer session)
+  app.get('/api/archives/list', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!validateArchiveSessionToken(req.header('authorization'))) {
+      res.status(401).json({ error: 'Accès verrouillé. Saisissez le code d’accès.' });
+      return;
+    }
+
+    const date = typeof req.query.date === 'string' ? req.query.date : undefined;
+    const source = typeof req.query.source === 'string' ? req.query.source : undefined;
+    const sender = typeof req.query.sender === 'string' ? req.query.sender : undefined;
+
+    res.json(listArchivedPdfs({ date, source, sender }));
+  });
+
+  // 5. Download a single PDF safely (requires unlocked Bearer session)
+  app.get('/api/archives/file', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!validateArchiveSessionToken(req.header('authorization'))) {
+      res.status(401).json({ error: 'Accès verrouillé. Saisissez le code d’accès.' });
+      return;
+    }
+
+    const relPath = typeof req.query.path === 'string' ? req.query.path : '';
+    const file = readArchivedPdfFile(relPath);
+    if (!file) {
+      res.status(404).json({ error: 'Fichier PDF introuvable.' });
+      return;
+    }
+
+    const safeName = file.fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    res.setHeader('Content-Length', String(file.buffer.length));
+    res.send(file.buffer);
+  });
+
+  // 6. Download a consolidated PDF of the active selection (requires unlocked Bearer session)
+  app.post('/api/archives/extract-selection', (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!validateArchiveSessionToken(req.header('authorization'))) {
+      res.status(401).json({ error: 'Accès verrouillé. Saisissez le code d’accès.' });
+      return;
+    }
+
+    const body = (req.body || {}) as { date?: unknown; source?: unknown; sender?: unknown };
+    const result = buildFilteredSelectionPdf({
+      date: typeof body.date === 'string' ? body.date : undefined,
+      source: typeof body.source === 'string' ? body.source : undefined,
+      sender: typeof body.sender === 'string' ? body.sender : undefined,
+    });
+
+    if (!result) {
+      res.status(404).json({ error: 'Aucun message ne correspond à cette sélection.' });
+      return;
+    }
+
+    const safeName = result.fileName.replace(/[^a-zA-Z0-9._-]/g, '_');
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="${safeName}"`);
+    res.setHeader('Content-Length', String(result.buffer.length));
+    res.send(result.buffer);
+  });
+
+  // 7. Authenticated test sample inside unlocked Settings panel to verify PDF creation immediately
+  app.post('/api/archives/test-ingest', async (req: Request, res: Response) => {
+    res.setHeader('Cache-Control', 'no-store');
+    if (!validateArchiveSessionToken(req.header('authorization'))) {
+      res.status(401).json({ error: 'Accès verrouillé. Saisissez le code d’accès.' });
+      return;
+    }
+
+    try {
+      const now = new Date();
+      const result = await ingestArchiveMessage({
+        source: 'whatsapp',
+        application: 'WhatsApp',
+        expediteur: 'Test Vérification',
+        message: 'Message exemple archivé automatiquement en PDF côté serveur.',
+        horodatage: now.toISOString(),
+      });
+      res.status(201).json({
+        ok: true,
+        updatedFiles: result.updatedFiles,
+      });
+    } catch (err) {
+      console.error('[Archive test ingest error]', err);
+      res.status(500).json({ error: 'Impossible de créer le message test.' });
+    }
   });
 
   app.post('/api/naya/chat', async (req: Request, res: Response) => {
